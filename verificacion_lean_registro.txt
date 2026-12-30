@@ -1,0 +1,11 @@
+REGISTRO DE COMPILACION LEAN 4.36.0
+Paquete: 191_Teorema_1378_Expansion_SC10Mod27_8_105
+Modulos: Teorema1378Expansion.lean, Teorema1378ExpansionVerificado.lean
+EXIT_1=0
+EXIT_2=0
+'Teorema1378ExpansionVerificado.teorema_1378_expansion' depends on axioms: [propext]
+'Teorema1378ExpansionVerificado.motor1_proyeccion_mod27' depends on axioms: [propext, Quot.sound]
+'Teorema1378ExpansionVerificado.motor2_colapso_cubico_mod27' depends on axioms: [propext, Quot.sound]
+'Teorema1378ExpansionVerificado.motor3_testigos_cociente_t' depends on axioms: [propext]
+'Teorema1378ExpansionVerificado.motor4_formula_cerrada_n2_n3' depends on axioms: [propext]
+'Teorema1378ExpansionVerificado.teorema_maestro_1378' depends on axioms: [propext, Quot.sound]

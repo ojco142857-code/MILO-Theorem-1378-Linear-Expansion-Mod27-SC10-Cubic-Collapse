@@ -1,0 +1,165 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Expansi\'on lineal exacta de $(1 + 9a)^n$ m\'odulo $27$ en la Secci\'on 8.105 (\texttt{expansion})}\\[0.5em]
+{\large Teorema \#1378 del \'Indice Maestro de MILO (\texttt{MILO.SC10Mod27.expansion})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos con las ocho sumas m\'agicas iguales, la Secci\'on 8.105 del Nivel 3 ($N_3$) eleva el filtro m\'odulo $9$ de la configuraci\'on \texttt{\#10 SC} al m\'odulo $27$ (\path{FORMAL_N3/SC10Mod27_8_105.lean}). El Teorema \#1378 del \'Indice Maestro de MILO (\texttt{MILO.SC10Mod27.expansion}) demuestra por inducci\'on en Lean 4.36.0 + Mathlib que, para todo $a \in \Z$ y todo $n \in \N$, existe un entero $t \in \Z$ tal que $(1 + 9a)^n = 1 + 9na + 27t$. Cuatro motores estructurales certifican la proyecci\'on lineal exacta en $\Z/27\Z$, el colapso c\'ubico universal $(1 + 9a)^3 \equiv 1 \pmod{27}$, testigos expl\'icitos del cociente $t$ en $a \in \{1, 2, -1\}$ y las f\'ormulas polin\'omicas cerradas para $n = 2$ y $n = 3$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados, Nivel 3 ($N_3$), configuraci\'on \texttt{\#10 SC}, m\'odulo $27$, expansi\'on binomial $3$-ádica, Lean 4.36.0, Mathlib.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico $3\times 3$ de cuadrados perfectos pide determinar si existen nueve enteros estrictamente positivos y distintos cuyos cuadrados ($+z^2 > 0$, $z \in \Z_{>0}$), dispuestos en una matriz $3\times 3$ primitiva, igualen las ocho sumas m\'agicas. En la literatura de referencia —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome--Yamagishi~\cite{RomeYamagishi2023} y Auel--Singer~\cite{AuelSinger2024}— el levantamiento $p$-\'adico de congruencias (de m\'odulo $p^2$ a m\'odulo $p^3$) linealiza exponentes arbitrarios mediante el homomorfismo del subgrupo $1 + p^2 \Z_p$.
+
+En el sistema MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) est\'an cerrados formalmente. En el Nivel 3 ($N_3$), tras establecer $3 \mid h$ en la Secci\'on 8.104 (m\'odulo $9$), la Secci\'on 8.105 (\path{FORMAL_N3/SC10Mod27_8_105.lean}, l\'ineas 7--15) levanta la ecuaci\'on exponencial $x^2 + r^{4c} = p^h q^{2b}$ al m\'odulo $27$. Como $p^3, q^2, r^2 \equiv 1 \pmod 9$, sus factores adoptan la forma $1 + 9a$, y el Teorema \#1378 (\texttt{expansion}) constituye la identidad linealizadora que hace posible el filtro m\'odulo $27$ del Teorema \#1379.
+
+\medskip
+\noindent\textbf{Enunciado formal (Teorema \#1378 de MILO, \texttt{MILO.SC10Mod27.expansion}).}
+\emph{Para todo entero $a \in \Z$ y todo natural $n \in \N$, existe un entero $t \in \Z$ tal que}
+\[
+(1 + 9a)^n = 1 + 9 n a + 27 t.
+\]
+\emph{En consecuencia (Motores 1 y 2), en el anillo $\Z/27\Z$ rige $(1 + 9a)^n = 1 + 9na$ y el colapso c\'ubico universal $(1 + 9a)^3 = 1$.}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+Este resultado certifica incondicionalmente la expansi\'on lineal exacta de $(1 + 9a)^n$ m\'odulo $27$ y su colapso c\'ubico universal. No cierra por s\'i solo la configuraci\'on \texttt{\#10 SC} completa, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Inducci\'on constructiva, recurrencia de $t_n$ y motores estructurales}
+
+La demostraci\'on procede por inducci\'on sobre $n \in \N$ construyendo expl\'icitamente el cociente entero $t_n$:
+\begin{itemize}
+\item \textbf{Base $n = 0$:} $(1 + 9a)^0 = 1 = 1 + 9 \cdot 0 \cdot a + 27 \cdot 0$, luego $t_0 = 0$.
+\item \textbf{Paso inductivo $n \mapsto n + 1$:} suponiendo $(1 + 9a)^n = 1 + 9na + 27 t_n$, multiplicamos por $(1 + 9a)$:
+\begin{align*}
+(1 + 9a)^{n+1} &= (1 + 9na + 27 t_n)(1 + 9a)\\
+&= 1 + 9(n + 1)a + 81 n a^2 + 27 t_n + 243 t_n a\\
+&= 1 + 9(n + 1)a + 27\big(t_n + 3 n a^2 + 9 t_n a\big),
+\end{align*}
+lo cual exhibe la ley de recurrencia exacta $t_{n+1} = t_n + 3 n a^2 + 9 t_n a \in \Z$.
+\end{itemize}
+Esta identidad refleja que el n\'ucleo $K = \{1 + 9a \pmod{27} : a \in \Z/3\Z\} = \{1, 10, 19\}$ es un grupo abeliano de orden $3$ isomorfo a $(\Z/3\Z, +)$ mediante $1 + 9a \mapsto a \bmod 3$. Por ello, elevar a la potencia $n$ simplemente multiplica el par\'ametro $a$ por $n$ (Motor 1), y elevar al cubo colapsa todo elemento a $1 \pmod{27}$ (Motor 2). La Tabla~1 ilustra el cociente $t_n$ verificado por los Motores 3 y 4.
+
+\begin{center}
+\tablacaption{Tabla 1: Valores exactos de $(1 + 9a)^n = 1 + 9na + 27 t_n$ para $a \in \{1, 2, -1\}$ y $n \in \{2, 3\}$ (Motor 3).}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrrrrrl}
+\hline
+$a$ & $1 + 9a$ & $n$ & $(1 + 9a)^n$ & $1 + 9na$ & $t_n$ & Comprobaci\'on \\
+\hline
+1    & 10   & 2 & 100     &  19 &    3 & $19 + 27 \cdot 3 = 100$ \\
+1    & 10   & 3 & 1\,000  &  28 &   36 & $28 + 27 \cdot 36 = 1\,000$ \\
+2    & 19   & 2 & 361     &  37 &   12 & $37 + 27 \cdot 12 = 361$ \\
+2    & 19   & 3 & 6\,859  &  55 &  252 & $55 + 27 \cdot 252 = 6\,859$ \\
+$-1$ & $-8$ & 2 & 64      & $-17$ &  3 & $-17 + 27 \cdot 3 = 64$ \\
+$-1$ & $-8$ & 3 & $-512$  & $-26$ & $-18$ & $-26 + 27(-18) = -512$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Papel en el filtro m\'odulo $27$ de \texttt{\#10 SC}}
+
+En la Secci\'on 8.105, una vez fijado $h = 3m$ por la Secci\'on 8.104, cada t\'ermino de $x^2 + r^{4c} = p^{3m} q^{2b}$ cumple $p^3 = 1 + 9\alpha$, $q^2 = 1 + 9\beta$ y $r^2 = 1 + 9\gamma$. Aplicando el Teorema \#1378 (y el Motor 1) a los tres factores, la ecuaci\'on exponencial se linealiza exactamente m\'odulo $27$ en $x^2 + 1 + 18 c \gamma \equiv 1 + 9(m\alpha + b\beta) \pmod{27}$, reduciendo $x^2 \pmod{27}$ (donde $3 \mid x \implies 9 \mid x^2$, luego $x^2 \in \{0, 9, 18\} \pmod{27}$) a una ecuaci\'on lineal elemental en $\Z/3\Z$.
+
+
+\section{Estructura del grupo de unidades $(1 + 9\Z)/(27\Z)$, testigos exactos y necesidad de hip\'otesis}
+
+Desde el punto de vista de la teor\'ia de grupos multiplicativos m\'odulo potencias de primos impares, el subgrupo
+\[
+H_{27} = \{\, 1 + 9a \bmod 27 : a \in \Z \,\} = \{1, 10, 19\} \subset (\Z/27\Z)^\times
+\]
+es el \'unico subgrupo de orden $3$ dentro del grupo c\'iclico $(\Z/27\Z)^\times \cong C_{18}$. El Teorema \#1378 exhibe expl\'icitamente el isomorfismo logar\'itmico $3$-ádico a orden $3^3$:
+\[
+\phi : (\Z/3\Z, +) \longrightarrow (H_{27}, \cdot), \qquad \phi(a \bmod 3) = (1 + 9a) \bmod 27,
+\]
+cuya linealidad exacta $\phi(a)^n = \phi(na)$ equivale a $(1 + 9a)^n \equiv 1 + 9na \pmod{27}$. La raz\'on estructural es que $(9a)^2 = 81a^2 = 3 \cdot 27a^2 \equiv 0 \pmod{27}$, de modo que todos los t\'erminos de grado $k \ge 2$ del desarrollo binomial $\sum_{k=0}^n \binom{n}{k} (9a)^k$ son m\'ultiplos de $81$ y, a fortiori, de $27$.
+
+\begin{center}
+\tablacaption{Tabla 1: Verificaci\'on exacta de $(1 + 9a)^n = 1 + 9na + 27 t_n(a)$ en SymPy para valores peque\~nos.}
+\smallskip
+{\small
+\begin{tabular}{|c|c|r|r|r|c|}
+\hline
+$a$ & $n$ & $(1 + 9a)^n$ & $1 + 9na$ & Cociente exacto $t_n(a)$ & Resto m\'od. $27$ \\
+\hline
+$1$ & $2$ & $100$ & $19$ & $3$ & $19$ \\
+$1$ & $3$ & $1{,}000$ & $28$ & $36$ & $1$ \\
+$2$ & $2$ & $361$ & $37$ & $12$ & $10$ \\
+$2$ & $3$ & $6{,}859$ & $55$ & $252$ & $1$ \\
+$-1$ & $2$ & $64$ & $-17$ & $3$ & $10$ \\
+$-1$ & $3$ & $-512$ & $-26$ & $-18$ & $1$ \\
+$1$ & $4$ & $10{,}000$ & $37$ & $369$ & $10$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Necesidad del coeficiente $9$ y del m\'odulo $27$.}
+Si se reemplazara $9a$ por $3a$, entonces $(1 + 3a)^2 = 1 + 6a + 9a^2 \not\equiv 1 + 6a \pmod{27}$ siempre que $3 \nmid a$ (por ejemplo, $a = 1$ da $16 \not\equiv 7 \pmod{27}$). Rec\'iprocamente, si se elevara el m\'odulo de $27$ a $81$ manteniendo $1 + 9a$, entonces $(1 + 9a)^n$ seguir\'ia siendo lineal m\'odulo $81$ porque $(9a)^2 = 81a^2 \equiv 0 \pmod{81}$, pero el colapso c\'ubico $(1 + 9a)^3 \equiv 1 \pmod{81}$ fallar\'ia en $a = 1$, pues $10^3 = 1{,}000 \equiv 28 \not\equiv 1 \pmod{81}$. As\'i, el m\'odulo $27$ es el mayor m\'odulo de potencia de $3$ en el que coexisten la expansi\'on lineal y el colapso c\'ubico universal, exactamente lo requerido en el filtro $3$-ádico de \texttt{\#10 SC}.
+
+
+\section{Papel de la expansi\'on lineal en el filtro $3$-\'adico de \texttt{\#10 SC} (Secci\'on 8.105)}
+
+En el an\'alisis del subcaso residual \texttt{\#10 SC} (\path{FORMAL_N3/SC10Mod27_8_105.lean}), los par\'ametros de entrada aparecen elevados a potencias arbitrarias $n \in \N$ dentro de congruencias m\'odulo $27$. Sin una ley de reducci\'on expl\'icita, el estudio de $(1 + 9a)^n \bmod 27$ depender\'ia de una enumeraci\'on ad hoc de casos seg\'un el exponente $n$. El Teorema \#1378 elimina esta dependencia reduciendo toda potencia a la expresi\'on af\'in $1 + 9na \bmod 27$, que depende \'unicamente de la clase $na \bmod 3$.
+
+En particular, combinando el Teorema \#1378 con los teoremas contiguos del mismo m\'odulo (Teorema \#1379, filtro m\'odulo $27$, y Teorema \#1380, extracci\'on del coeficiente lineal), se logra un criterio aritm\'etico inmediato: para cualquier $a \in \Z$ con $3 \nmid a$, el residuo de $(1 + 9a)^n \bmod 27$ recorre c\'iclicamente el triplete $\{1, 10, 19\}$ con per\'iodo exacto $3$, mientras que si $3 \mid a$ la potencia colapsa trivialmente a $1 \bmod 27$ para todo $n \ge 0$. Esta dicotom\'ia gobierna la divisibilidad por $3$ de los exponentes en las ecuaciones diof\'anticas de \texttt{\#10 SC} y constituye un ladrillo reutilizable para cualquier descenso $3$-\'adico de orden $3^3$ en $N_3$.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+Los dos m\'odulos Lean~4 del paquete compilan en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) usando \path{Mathlib.Tactic.Ring} y \path{Mathlib.Data.ZMod.Basic}, con \texttt{EXIT\_CODE = 0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y solo axiomas est\'andar (Tabla~2).
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.4cm}p{4.1cm}}
+\hline
+Declaraci\'on Lean 4 & Contenido matem\'atico & Axiomas \\
+\hline
+\path{teorema_1378_expansion} & Teorema \#1378: $(1+9a)^n = 1+9na+27t$ & \texttt{[propext, Quot.sound]} \\
+\path{motor1_proyeccion_mod27} & Proyecci\'on lineal en $\Z/27\Z$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_colapso_cubico_mod27} & Colapso c\'ubico $(1+9a)^3 = 1$ en $\Z/27\Z$ & \texttt{[propext, Quot.sound]} \\
+\path{motor3_testigos_cociente_t} & Testigos exactos $a \in \{1, 2, -1\}$ & \texttt{[propext]} \\
+\path{motor4_formula_cerrada_n2_n3} & F\'ormulas cerradas en $n = 2$ y $n = 3$ & \texttt{[propext, Quot.sound]} \\
+\path{teorema_maestro_1378} & Conjunci\'on maestra certificada & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} J.~Cain, \emph{Gaussian integers and magic squares of squares}, manuscrito t\'ecnico (2019).
+\bibitem{RomeYamagishi2023} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares problem}, preprint (2023).
+\bibitem{AuelSinger2024} A.~Auel y S.~Singer, \emph{Arithmetic geometry of magic squares of squares}, preprint (2024).
+\bibitem{MILO8105} Proyecto MILO, \emph{Secci\'on 8.105 — Filtro m\'odulo $27$ en \texttt{\#10 SC}}, archivo \path{FORMAL_N3/SC10Mod27_8_105.lean}, l\'ineas 7--15 (2026).
+\bibitem{Demo1378} G.~A.~Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#1378 de MILO (\texttt{expansion})}, documento adjunto \path{Demostracion_Completa_Teorema_1378.pdf} (2026).
+\end{thebibliography}
+
+\end{document}

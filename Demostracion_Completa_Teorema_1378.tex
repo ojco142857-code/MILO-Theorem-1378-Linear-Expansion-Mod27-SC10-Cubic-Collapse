@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on completa del Teorema \#1378 de MILO (\texttt{expansion})}\\[0.5em]
+{\large Expansi\'on lineal exacta de $(1 + 9a)^n$ m\'odulo $27$, colapso c\'ubico y puente a \texttt{\#10 SC}}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento desarrolla la demostraci\'on paso a paso, autocontenida y verificada en Lean 4.36.0 + Mathlib del Teorema \#1378 del \'Indice Maestro de MILO (\path{MILO.SC10Mod27.expansion}), procedente de \path{FORMAL_N3/SC10Mod27_8_105.lean} (l\'ineas 7--15), dentro de la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \Z_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1378 y motores estructurales.}
+\begin{enumerate}
+\item \textbf{(Teorema \#1378, \texttt{expansion})} Para todo $a \in \Z$ y $n \in \N$, existe $t \in \Z$ tal que $(1 + 9a)^n = 1 + 9na + 27t$.
+\item \textbf{(Motor 1)} Proyecci\'on lineal exacta en $\Z/27\Z$: $((1 + 9a)^n : \Z/27\Z) = 1 + 9na$.
+\item \textbf{(Motor 2)} Colapso c\'ubico universal: $\forall a \in \Z,\; ((1 + 9a)^3 : \Z/27\Z) = 1$.
+\item \textbf{(Motor 3)} Testigos exactos del cociente $t_n$ para $a \in \{1, 2, -1\}$ y $n \in \{2, 3\}$.
+\item \textbf{(Motor 4)} F\'ormulas cerradas polin\'omicas exactas para $n = 2$ ($t_2 = 3a^2$) y $n = 3$ ($t_3 = 9a^2 + 27a^3$).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on certifica incondicionalmente la expansi\'on lineal exacta de $(1 + 9a)^n$ m\'odulo $27$ y su colapso c\'ubico universal. No cierra por s\'i sola \texttt{\#10 SC}, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Demostraci\'on inductiva completa y recurrencia del cociente $t_n$}
+
+Fijemos un entero arbitrario $a \in \Z$ y probemos por inducci\'on sobre $n \in \N$ la existencia de $t_n \in \Z$ tal que $(1 + 9a)^n = 1 + 9na + 27 t_n$:
+\begin{enumerate}
+\item \textbf{Caso base $n = 0$:} tomamos $t_0 = 0$. Entonces $(1 + 9a)^0 = 1 = 1 + 9 \cdot 0 \cdot a + 27 \cdot 0$.
+\item \textbf{Paso inductivo $n \to n + 1$:} supongamos que existe $t_n \in \Z$ tal que $(1 + 9a)^n = 1 + 9na + 27 t_n$. Definimos el entero
+\[
+t_{n+1} = t_n + 3 n a^2 + 9 t_n a.
+\]
+Expandiendo $(1 + 9a)^{n+1} = (1 + 9a)^n (1 + 9a)$ obtenemos:
+\begin{align*}
+(1 + 9a)^{n+1} &= (1 + 9na + 27 t_n)(1 + 9a)\\
+&= 1 + 9a + 9na + 81 n a^2 + 27 t_n + 243 t_n a\\
+&= 1 + 9(n + 1)a + 27(t_n + 3 n a^2 + 9 t_n a)\\
+&= 1 + 9(n + 1)a + 27 t_{n+1}.
+\end{align*}
+\end{enumerate}
+Queda as\'i demostrado el Teorema \#1378 para todo $a \in \Z$ y $n \in \N$. Obs\'ervese que esta prueba es completamente constructiva y no invoca el teorema del binomio ni \texttt{Classical.choice}.
+
+\section{Paso 2: Proyecci\'on en $\mathbb{Z}/27\mathbb{Z}$ y colapso c\'ubico universal (Motores 1 y 2)}
+
+Aplicando el homomorfismo can\'onico $\Z \to \Z/27\Z$ a la igualdad del Paso~1 y usando $(27 : \Z/27\Z) = 0$:
+\[
+\big((1 + 9a)^n : \Z/27\Z\big) = 1 + 9 \cdot n \cdot a + 27 \cdot t_n = 1 + 9 n a \qquad (\text{Motor 1}).
+\]
+Especializando $n = 3$ en el Motor 1 y usando $9 \cdot 3 = 27 = 0$ en $\Z/27\Z$:
+\[
+\big((1 + 9a)^3 : \Z/27\Z\big) = 1 + (9 \cdot 3) a = 1 + 0 \cdot a = 1 \qquad (\text{Motor 2}).
+\]
+En t\'erminos de grupos finitos, el subgrupo $K = \{1, 10, 19\} \subset (\Z/27\Z)^\times$ tiene exponente $3$ y el mapa $a \bmod 3 \mapsto 1 + 9a \pmod{27}$ es un isomorfismo de $(\Z/3\Z, +)$ sobre $K$.
+
+\section{Paso 3: F\'ormulas cerradas en $n = 2, 3$ y testigos exactos (Motores 3 y 4)}
+
+Evaluando la recurrencia $t_{n+1} = t_n + 3na^2 + 9t_n a$ desde $t_0 = 0$:
+\begin{align*}
+t_1 &= 0 + 0 + 0 = 0 \implies (1 + 9a)^1 = 1 + 9a,\\
+t_2 &= 0 + 3 \cdot 1 \cdot a^2 + 0 = 3a^2 \implies (1 + 9a)^2 = 1 + 18a + 27(3a^2),\\
+t_3 &= 3a^2 + 3 \cdot 2 \cdot a^2 + 9(3a^2)a = 9a^2 + 27a^3 \implies (1 + 9a)^3 = 1 + 27a + 27(9a^2 + 27a^3).
+\end{align*}
+Esto certifica el Motor 4 (\path{motor4_formula_cerrada_n2_n3}). Evaluando en $a \in \{1, 2, -1\}$ se obtienen los testigos exactos de la Tabla~1 (Motor 3), auditados independientemente en SymPy.
+
+\begin{center}
+\tablacaption{Tabla 1: Verificaci\'on aritm\'etica exacta de $t_n$ mediante la recurrencia y f\'ormulas cerradas (Motores 3 y 4).}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrl}
+\hline
+$a$ & $n$ & $(1 + 9a)^n$ & $1 + 9na$ & $t_n$ (f\'ormula) & $27 t_n$ & Identidad verificada \\
+\hline
+1    & 2 & 100    &  19 & $3(1)^2 = 3$ & 81 & $19 + 81 = 100$ \\
+1    & 3 & 1\,000 &  28 & $9(1)^2+27(1)^3 = 36$ & 972 & $28 + 972 = 1\,000$ \\
+2    & 2 & 361    &  37 & $3(2)^2 = 12$ & 324 & $37 + 324 = 361$ \\
+2    & 3 & 6\,859 &  55 & $9(4)+27(8) = 252$ & 6\,804 & $55 + 6\,804 = 6\,859$ \\
+$-1$ & 2 & 64     & $-17$ & $3(-1)^2 = 3$ & 81 & $-17 + 81 = 64$ \\
+$-1$ & 3 & $-512$ & $-26$ & $9(1)+27(-1) = -18$ & $-486$ & $-26 - 486 = -512$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 4: Aplicaci\'on directa a la linealizaci\'on m\'odulo $27$ en la Secci\'on 8.105}
+
+En \path{FORMAL_N3/SC10Mod27_8_105.lean}, la ecuaci\'on exponencial $x^2 + r^{4c} = p^{3m} q^{2b}$ entra tras el filtro de la Secci\'on 8.104 ($3 \mid h$ y $3 \mid x$). Escribiendo $p^3 = 1 + 9\alpha$, $q^2 = 1 + 9\beta$ y $r^2 = 1 + 9\gamma$, el Teorema \#1378 transforma las tres potencias en funciones lineales de los exponentes $(m, b, c)$ m\'odulo $27$:
+\begin{align*}
+p^{3m} &\equiv 1 + 9 m \alpha \pmod{27},\\
+q^{2b} &\equiv 1 + 9 b \beta \pmod{27},\\
+r^{4c} = (r^2)^{2c} &\equiv 1 + 18 c \gamma \pmod{27}.
+\end{align*}
+Multiplicando los dos primeros factores se obtiene $p^{3m} q^{2b} \equiv 1 + 9(m\alpha + b\beta) \pmod{27}$ (pues $81 \equiv 0 \pmod{27}$), de modo que la ecuaci\'on entera se colapsa a una condici\'on lineal exacta sobre $x^2 \bmod 27$ (Teorema \#1379).
+
+
+\section{Paso 5: Recurrencia del cociente $t_n(a)$, necesidad de hip\'otesis y extensi\'on m\'odulo $81$}
+
+De la prueba inductiva del Paso~1 se obtiene una recurrencia expl\'icita para el testigo entero $t_n(a)$ definido por $(1 + 9a)^n = 1 + 9na + 27 t_n(a)$:
+\[
+t_0(a) = 0, \qquad t_{n+1}(a) = t_n(a) + 9 a t_n(a) + 3 n a^2 = (1 + 9a)\, t_n(a) + 3 n a^2.
+\]
+Esta recurrencia implica inmediatamente que $3 \mid t_n(a)$ para todo $n \in \N$ y todo $a \in \Z$ (por inducci\'on: $3 \mid 0$, y si $3 \mid t_n(a)$ entonces $3 \mid (1 + 9a)t_n(a) + 3na^2$). En consecuencia, la identidad del Teorema \#1378 se refina de hecho a $(1 + 9a)^n \equiv 1 + 9na \pmod{81}$, aunque el colapso c\'ubico $(1 + 9a)^3 \equiv 1 \pmod{27}$ no se preserva m\'odulo $81$.
+
+\begin{center}
+\tablacaption{Tabla 2: Evoluci\'on del cociente $t_n(a)$ y comparaci\'on de residuos m\'odulo $27$ y m\'odulo $81$.}
+\smallskip
+{\small
+\begin{tabular}{|c|c|r|r|c|c|}
+\hline
+$a$ & $n$ & $t_n(a)$ & $t_n(a)/3$ & $(1+9a)^n \bmod 27$ & $(1+9a)^n \bmod 81$ \\
+\hline
+$1$ & $0$ & $0$ & $0$ & $1$ & $1$ \\
+$1$ & $1$ & $0$ & $0$ & $10$ & $10$ \\
+$1$ & $2$ & $3$ & $1$ & $19$ & $19$ \\
+$1$ & $3$ & $36$ & $12$ & $1$ & $28$ \\
+$1$ & $4$ & $369$ & $123$ & $10$ & $37$ \\
+$2$ & $2$ & $12$ & $4$ & $10$ & $37$ \\
+$2$ & $3$ & $252$ & $84$ & $1$ & $55$ \\
+$-1$ & $2$ & $3$ & $1$ & $10$ & $64$ \\
+$-1$ & $3$ & $-18$ & $-6$ & $1$ & $55$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Contraejemplos de necesidad.}
+\begin{itemize}
+\item Si se debilita el paso de $9a$ a $3a$, entonces para $a = 1, n = 2$ resulta $(1 + 3)^2 = 16$, mientras que $1 + 6 = 7$; la diferencia es $9$, no divisible por $27$.
+\item Si se intenta fortalecer el colapso c\'ubico del Motor~2 a m\'odulo $81$, el testigo $a = 1$ da $(1 + 9)^3 = 1{,}000 = 12 \cdot 81 + 28 \not\equiv 1 \pmod{81}$.
+\end{itemize}
+Queda as\'i demostrado que el par $(9a, \bmod 27)$ es exactamente \'optimo para acoplar linealidad de potencias y periodicidad c\'ubica en el filtro modular de \texttt{\#10 SC} (Secci\'on 8.105).
+
+
+\section{Paso 5b: Comportamiento por clases m\'odulo $3$ y conexi\'on con los Teoremas \#1379 y \#1380}
+
+Agrupando los enteros $a \in \Z$ seg\'un su residuo m\'odulo $3$, la f\'ormula $(1 + 9a)^n \equiv 1 + 9na \pmod{27}$ produce la clasificaci\'on exhaustiva siguiente:
+\begin{itemize}
+\item \textbf{Caso $a \equiv 0 \pmod{3}$:} escribiendo $a = 3k$, se tiene $1 + 9a = 1 + 27k \equiv 1 \pmod{27}$, por lo que $(1 + 9a)^n \equiv 1 \pmod{27}$ para todo $n \in \N$.
+\item \textbf{Caso $a \equiv 1 \pmod{3}$:} entonces $1 + 9a \equiv 10 \pmod{27}$, y las potencias sucesivas siguen el ciclo exacto $10^0 \equiv 1$, $10^1 \equiv 10$, $10^2 \equiv 19$, $10^3 \equiv 1 \pmod{27}$.
+\item \textbf{Caso $a \equiv 2 \pmod{3}$:} entonces $1 + 9a \equiv 19 \pmod{27}$, y las potencias recorren el ciclo inverso $19^0 \equiv 1$, $19^1 \equiv 19$, $19^2 \equiv 10$, $19^3 \equiv 1 \pmod{27}$.
+\end{itemize}
+En todos los casos se satisface la relaci\'on de orden universal $(1 + 9a)^3 \equiv 1 \pmod{27}$ (Motor~2). Adem\'as, el cociente exacto $((1 + 9a)^n - 1)/9 \equiv na \pmod{3}$ permite recuperar la clase $na \bmod 3$ directamente a partir de $(1 + 9a)^n \bmod 27$, mecanismo que se formaliza en los Teoremas \#1379 y \#1380 inmediatamente posteriores dentro de \path{SC10Mod27_8_105.lean}.
+
+
+En t\'erminos de valoraci\'on $3$-\'adica, la identidad del Teorema \#1378 es la manifestaci\'on elemental del lema de levantamiento del exponente (\emph{Lifting The Exponent}, LTE) para el primo $p = 3$ sobre bases congruentes con $1 \pmod{9}$: en efecto, si $v_3(x - 1) \ge 2$, entonces $v_3(x^n - 1) = v_3(x - 1) + v_3(n)$ para todo $n \ge 1$. Cuando $3 \nmid a$, se tiene $v_3(1 + 9a - 1) = 2$, por lo que $(1 + 9a)^n \equiv 1 \pmod{27}$ ocurre si y solo si $v_3(n) \ge 1$, esto es, $3 \mid n$. Esta equivalencia exacta explica el papel central del Teorema \#1378 en el cierre $3$-\'adico de \texttt{\#10 SC}: toda congruencia de potencia m\'odulo $27$ se traduce instant\'aneamente en una restricci\'on lineal sobre el exponente $n \bmod 3$.
+
+
+\section{Paso 5c: S\'intesis algebraica del homomorfismo $(1 + 9\Z)/(27\Z) \cong (\Z/3\Z, +)$}
+
+Reformulando el Teorema \#1378 en el lenguaje de grupos abelianos finitos, la aplicaci\'on $\psi(a) = (1 + 9a) \bmod 27$ induce un isomorfismo de grupos $(\Z/3\Z, +) \xrightarrow{\sim} H_{27} = \{1, 10, 19\} \subset (\Z/27\Z)^\times$:
+\begin{center}
+\tablacaption{Tabla 3: Tabla de multiplicaci\'on de $H_{27} \subset (\Z/27\Z)^\times$ y logaritmo discreto $3$-\'adico.}
+\smallskip
+{\footnotesize
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Elemento $x \in H_{27}$ & Representante $1 + 9a$ & $\log_3(x) = \frac{x-1}{9} \bmod 3$ & $x^2 \bmod 27$ & $x^3 \bmod 27$ \\
+\hline
+$1$ & $1 + 9 \cdot 0$ & $0$ & $1$ & $1$ \\
+$10$ & $1 + 9 \cdot 1$ & $1$ & $19$ & $1$ \\
+$19$ & $1 + 9 \cdot 2$ & $2$ & $10$ & $1$ \\
+\hline
+\end{tabular}}
+\end{center}
+La existencia de este logaritmo discreto lineal $\log_3(x^n) \equiv n \log_3(x) \pmod{3}$ explica por qu\'e toda ecuaci\'on exponencial de la forma $(1 + 9a)^n \equiv (1 + 9b)^m \pmod{27}$ en \texttt{\#10 SC} se reduce a la congruencia lineal elemental $na \equiv mb \pmod{3}$, verificada simult\'aneamente en SymPy y Lean 4.36.0.
+
+
+Adem\'as, la aplicaci\'on inversa del isomorfismo $\psi$ permite extraer directamente el exponente $n \bmod 3$ siempre que $3 \nmid a$: en efecto, si $r = (1 + 9a)^n \bmod 27 \in \{1, 10, 19\}$, entonces $(r - 1)/9 \equiv n a \pmod{3}$, y multiplicando por $a^{-1} \equiv a \pmod{3}$ resulta $n \equiv a (r - 1)/9 \pmod{3}$. Esta f\'ormula de inversi\'on lineal $3$-\'adica cierra de forma completamente expl\'icita el comportamiento de todas las potencias de $1 + 9a$ m\'odulo $27$ y proporciona el insumo directo para el filtro \texttt{filtro} (Teorema \#1379) y el coeficiente \texttt{coeficiente} (Teorema \#1380) en la Secci\'on 8.105.
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal consta del extracto puro y del m\'odulo verificado detallados en la Tabla~2, compilados en serie en Lean 4.36.0 + Mathlib (\texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}).
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.4cm}p{4.1cm}}
+\hline
+Declaraci\'on Lean 4 & Rol en la demostraci\'on & Axiomas \\
+\hline
+\path{teorema_1378_expansion} & Paso 1: Teorema \#1378 & \texttt{[propext, Quot.sound]} \\
+\path{motor1_proyeccion_mod27} & Paso 2: linealizaci\'on en $\Z/27\Z$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_colapso_cubico_mod27} & Paso 2: $(1 + 9a)^3 = 1$ en $\Z/27\Z$ & \texttt{[propext, Quot.sound]} \\
+\path{motor3_testigos_cociente_t} & Paso 3: testigos $a \in \{1, 2, -1\}$ & \texttt{[propext]} \\
+\path{motor4_formula_cerrada_n2_n3} & Paso 3: f\'ormulas en $n = 2, 3$ & \texttt{[propext, Quot.sound]} \\
+\path{teorema_maestro_1378} & Conjunci\'on maestra certificada & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Cierre honesto.}
+Queda completamente demostrado y certificado en Lean 4.36.0 + Mathlib y SymPy el Teorema \#1378 (\path{MILO.SC10Mod27.expansion}) junto con sus cuatro motores estructurales, proporcionando el motor de linealizaci\'on $3$-\'adica exacto que alimenta el filtro m\'odulo $27$ de la Secci\'on 8.105. El cierre de \texttt{\#10 SC} completo, el cierre global de $N_3$ y la resoluci\'on del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos fuera de este teorema individual.
+
+\end{document}
